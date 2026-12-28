@@ -38,6 +38,10 @@ jobs:
           sed -i "s/compileSdkVersion = 29/compileSdkVersion = 30/; s/targetSdkVersion = 29/targetSdkVersion = 30/" android/build.gradle
           sed -i "s/buildToolsVersion = \"29.0.2\"/buildToolsVersion = \"30.0.3\"/" android/build.gradle
           sed -i "s/googlePlayServicesVersion = \"+\"/googlePlayServicesVersion = \"17.0.0\"/; s/firebaseMessagingVersion = \"+\"/firebaseMessagingVersion = \"21.1.0\"/" android/build.gradle
+          sed -i "s/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m/" android/gradle.properties
+          grep -q "^org.gradle.jvmargs" android/gradle.properties || echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> android/gradle.properties
+          grep -q "^org.gradle.workers.max" android/gradle.properties || echo "org.gradle.workers.max=2" >> android/gradle.properties
+          grep -q "^org.gradle.parallel" android/gradle.properties || echo "org.gradle.parallel=false" >> android/gradle.properties
           cat >> android/app/build.gradle << 'EOF'
 
           configurations.all {
