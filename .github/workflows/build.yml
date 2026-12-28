@@ -1,104 +1,39 @@
 name: Build APK
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 11
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 16
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '11'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '16'
+          java-version: 11
 
       - name: Install dependencies
-        run: |
-          if [ -f yarn.lock ]; then
-            yarn install --frozen-lockfile
-          else
-            npm install --legacy-peer-deps
-          fi
+        run: npm install
 
-      - name: Patch Gradle config
-        run: |
-          sed -i "/com.android.tools.build:gradle:2.2.2/d" node_modules/react-native-toast-native/android/build.gradle
-          sed -i "s|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-6.9.1-all.zip|" android/gradle/wrapper/gradle-wrapper.properties
-          sed -i "s|com.android.tools.build:gradle:3.5.3|com.android.tools.build:gradle:4.2.2|" android/build.gradle
-          grep -q "mavenCentral()" android/build.gradle || sed -i "s/        google()/        google()\n        mavenCentral()/" android/build.gradle
-          sed -i "s/compileSdkVersion = 29/compileSdkVersion = 30/; s/targetSdkVersion = 29/targetSdkVersion = 30/" android/build.gradle
-          sed -i "s/buildToolsVersion = \"29.0.2\"/buildToolsVersion = \"30.0.3\"/" android/build.gradle
-          sed -i "s/googlePlayServicesVersion = \"+\"/googlePlayServicesVersion = \"17.0.0\"/; s/firebaseMessagingVersion = \"+\"/firebaseMessagingVersion = \"21.1.0\"/" android/build.gradle
-          sed -i "s/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m/" android/gradle.properties
-          grep -q "^org.gradle.jvmargs" android/gradle.properties || echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> android/gradle.properties
-          grep -q "^org.gradle.workers.max" android/gradle.properties || echo "org.gradle.workers.max=2" >> android/gradle.properties
-          grep -q "^org.gradle.parallel" android/gradle.properties || echo "org.gradle.parallel=false" >> android/gradle.properties
-          cat >> android/app/build.gradle << 'EOF'
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
 
-          configurations.all {
-              resolutionStrategy.eachDependency { details ->
-                  if (details.requested.group == 'com.facebook.fresco') {
-                      details.useVersion '2.5.0'
-                  }
-                  if (details.requested.group == 'androidx.datastore' && details.requested.name == 'datastore-preferences') {
-                      details.useVersion '1.0.0'
-                  }
-              }
-          }
-          EOF
+      - name: Build APK
+        run: cd android && ./gradlew assembleDebug --no-daemon
 
-      - name: Apply branding
-        run: |
-          # Название приложения
-          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">GLOP RP</string>|' android/app/src/main/res/values/strings.xml
-
-          # Иконка на рабочем столе: все размеры и все варианты, включая адаптивные
-          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            case $d in mdpi) s=48;; hdpi) s=72;; xhdpi) s=96;; xxhdpi) s=144;; xxxhdpi) s=192;; esac
-            for n in ic_launcher ic_launcher_round ic_launcher_foreground ic_launcher_background; do
-              if [ -f android/app/src/main/res/mipmap-$d/$n.png ]; then
-                convert icon.png -resize ${s}x${s}^ -gravity center -extent ${s}x${s} android/app/src/main/res/mipmap-$d/$n.png
-              fi
-            done
-          done
-
-          # Удаляем XML адаптивной иконки, чтобы Android брал наш PNG
-          find android/app/src/main/res -name "ic_launcher.xml" -delete || true
-          find android/app/src/main/res -name "ic_launcher_round.xml" -delete || true
-
-          # Логотип и сплэш внутри приложения — везде, где найдутся
-          for f in $(find src app assets -type f \( -name "logo.png" -o -name "splash.png" -o -name "icon.png" \) 2>/dev/null); do
-            convert icon.png -resize 1024x1024^ -gravity center -extent 1024x1024 "$f"
-          done
-
-          # Список всех картинок проекта — по нему ищем старые лого и фон UNITY
-          find src app assets -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" \) | sort > image_list.txt
-          cat image_list.txt
-
-      - name: Bundle JS
-        run: |
-          mkdir -p android/app/src/main/assets
-          npx react-native bundle --platform android --dev false \
-            --entry-file index.js \
-            --bundle-output android/app/src/main/assets/index.android.bundle \
-            --assets-dest android/app/src/main/res
-
-      - name: Build debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Upload APK
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
