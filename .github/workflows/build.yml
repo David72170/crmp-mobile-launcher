@@ -61,21 +61,28 @@ jobs:
           # Название приложения
           sed -i 's|<string name="app_name">.*</string>|<string name="app_name">GLOP RP</string>|' android/app/src/main/res/values/strings.xml
 
-          # Иконка на рабочем столе — нарезка по всем разрешениям
+          # Иконка на рабочем столе: все размеры и все варианты, включая адаптивные
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            case $d in
-              mdpi) s=48;; hdpi) s=72;; xhdpi) s=96;; xxhdpi) s=144;; xxxhdpi) s=192;;
-            esac
-            convert icon.png -resize ${s}x${s}^ -gravity center -extent ${s}x${s} android/app/src/main/res/mipmap-$d/ic_launcher.png
-            if [ -f android/app/src/main/res/mipmap-$d/ic_launcher_round.png ]; then
-              convert icon.png -resize ${s}x${s}^ -gravity center -extent ${s}x${s} android/app/src/main/res/mipmap-$d/ic_launcher_round.png
-            fi
+            case $d in mdpi) s=48;; hdpi) s=72;; xhdpi) s=96;; xxhdpi) s=144;; xxxhdpi) s=192;; esac
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground ic_launcher_background; do
+              if [ -f android/app/src/main/res/mipmap-$d/$n.png ]; then
+                convert icon.png -resize ${s}x${s}^ -gravity center -extent ${s}x${s} android/app/src/main/res/mipmap-$d/$n.png
+              fi
+            done
           done
 
-          # Замена стартовых картинок внутри приложения (логотип, сплэш)
+          # Удаляем XML адаптивной иконки, чтобы Android брал наш PNG
+          find android/app/src/main/res -name "ic_launcher.xml" -delete || true
+          find android/app/src/main/res -name "ic_launcher_round.xml" -delete || true
+
+          # Логотип и сплэш внутри приложения — везде, где найдутся
           for f in $(find src app assets -type f \( -name "logo.png" -o -name "splash.png" -o -name "icon.png" \) 2>/dev/null); do
             convert icon.png -resize 1024x1024^ -gravity center -extent 1024x1024 "$f"
           done
+
+          # Список всех картинок проекта — по нему ищем старые лого и фон UNITY
+          find src app assets -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" \) | sort > image_list.txt
+          cat image_list.txt
 
       - name: Bundle JS
         run: |
@@ -96,4 +103,3 @@ jobs:
         with:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
