@@ -56,6 +56,27 @@ jobs:
           }
           EOF
 
+      - name: Apply branding
+        run: |
+          # Название приложения
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">GLOP RP</string>|' android/app/src/main/res/values/strings.xml
+
+          # Иконка на рабочем столе — нарезка по всем разрешениям
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            case $d in
+              mdpi) s=48;; hdpi) s=72;; xhdpi) s=96;; xxhdpi) s=144;; xxxhdpi) s=192;;
+            esac
+            convert icon.png -resize ${s}x${s}^ -gravity center -extent ${s}x${s} android/app/src/main/res/mipmap-$d/ic_launcher.png
+            if [ -f android/app/src/main/res/mipmap-$d/ic_launcher_round.png ]; then
+              convert icon.png -resize ${s}x${s}^ -gravity center -extent ${s}x${s} android/app/src/main/res/mipmap-$d/ic_launcher_round.png
+            fi
+          done
+
+          # Замена стартовых картинок внутри приложения (логотип, сплэш)
+          for f in $(find src app assets -type f \( -name "logo.png" -o -name "splash.png" -o -name "icon.png" \) 2>/dev/null); do
+            convert icon.png -resize 1024x1024^ -gravity center -extent 1024x1024 "$f"
+          done
+
       - name: Bundle JS
         run: |
           mkdir -p android/app/src/main/assets
