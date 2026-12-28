@@ -3,7 +3,7 @@
 buildscript {
     ext {
         googlePlayServicesVersion = "+"
-        firebaseMessagingVersion = "22.0.0"
+        firebaseMessagingVersion = "21.1.0"
 
         buildToolsVersion = "29.0.2"
         minSdkVersion = 21
@@ -44,9 +44,11 @@ allprojects {
 
     configurations.all {
         resolutionStrategy {
-            // react-native-push-notification требует классы FirebaseInstanceId,
-            // которые существуют только до 23.0.0 — закрепляем совместимую версию
-            force 'com.google.firebase:firebase-messaging:22.0.0'
+            // react-native-push-notification использует FirebaseInstanceId,
+            // который удалён из firebase-messaging 22.0.0+. Последняя версия
+            // с этими классами — firebase-messaging/firebase-iid 21.1.0
+            force 'com.google.firebase:firebase-messaging:21.1.0'
+            force 'com.google.firebase:firebase-iid:21.1.0'
 
             eachDependency { DependencyResolveDetails details ->
                 if (details.requested.group == 'com.facebook.fresco') {
