@@ -32,42 +32,30 @@ export default function Home({navigation}) {
   const iniFunctions = new ini();
   const clientType = 2;
 
+  const requestStorage = async () => {
+    await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+    ).catch(() => {});
+    await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+    ).catch(() => {});
+  };
+
   const goSettings = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        try {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-			RNFS.exists(
-				clientType == 1
-				  ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/'
-				  : 'file:///storage/emulated/0/' + config.projectName,
-			  ).then((response) => {
-				if (!response) {
-				  return Alert.alert(
-					config.projectName + ' Mobile',
-					'Клиент не установлен!',
-				  );
-				}
-				navigation.navigate('Settings');
-			});
-          } else {
-            console.log('Read storage denied.');
-          }
-        } catch (err) {
-          console.warn(err);
-        }
-      } else {
-        console.log('Write storage denied.');
+    await requestStorage();
+    RNFS.exists(
+      clientType == 1
+        ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/'
+        : 'file:///storage/emulated/0/' + config.projectName,
+    ).then((response) => {
+      if (!response) {
+        return Alert.alert(
+          config.projectName + ' Mobile',
+          'Клиент не установлен!',
+        );
       }
-    } catch (err) {
-      console.warn(err);
-    }
+      navigation.navigate('Settings');
+    });
   };
 
   const startGameButton = () => {
@@ -85,7 +73,7 @@ export default function Home({navigation}) {
       if (nick.indexOf('_') == -1) {
         return Alert.alert(
           config.projectName + ' Mobile',
-          'Для входа в игру необходимо указать ник\n\nНапример: Jordan_Unity',
+          'Для входа в игру необходимо указать ник\n\nНапример: Jordan_Glop',
         );
       }
       setName();
@@ -98,46 +86,26 @@ export default function Home({navigation}) {
   };
 
   const startInstall = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        try {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-			Alert.alert(config.projectName + ' Mobile', "Вы действительно желаете установить игру на свой девайс?", 
-			[
-				{
-					text: "Да",
-					onPress: () => navigation.navigate("Install")
-				},
-				{
-					text: "Нет"
-				}
-			]);
-          } else {
-            console.log('Read storage denied.');
-          }
-        } catch (err) {
-          console.warn(err);
-        }
-      } else {
-        console.log('Write storage denied.');
-      }
-    } catch (err) {
-      console.warn(err);
-    }
+    await requestStorage();
+    Alert.alert(
+      config.projectName + ' Mobile',
+      'Вы действительно желаете установить игру на свой девайс?',
+      [
+        {
+          text: 'Да',
+          onPress: () => navigation.navigate('Install'),
+        },
+        {
+          text: 'Нет',
+        },
+      ],
+    );
   };
 
   const openVk = async () => {
     const supported = await Linking.canOpenURL(config.vk);
 
     if (supported) {
-      // Opening the link with some app, if the URL scheme is "http" the web link should be opened
-      // by some browser in the mobile
       await Linking.openURL(config.vk);
     }
   };
@@ -146,14 +114,14 @@ export default function Home({navigation}) {
     const supported = await Linking.canOpenURL(config.webSite);
 
     if (supported) {
-      // Opening the link with some app, if the URL scheme is "http" the web link should be opened
-      // by some browser in the mobile
       await Linking.openURL(config.webSite);
     }
   };
 
   const checkUpdates = () => {
-    fetch('http://ваш сайт/config.json')
+    fetch(
+      'https://raw.githubusercontent.com/David72170/crmp-mobile-launcher/main/screens/configs/config.json',
+    )
       .then((response) => response.json())
       .then((response) => {
         const launcher_data = response;
@@ -201,110 +169,68 @@ export default function Home({navigation}) {
   };
 
   const getName = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        try {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-            RNFS.exists(
-              clientType == 1
-                ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
-                : 'file:///storage/emulated/0/' +
-                    config.projectName +
-                    '/SAMP/settings.ini',
-            )
-              .then(async (exists) => {
-                let settings = await RNFS.readFile(
-                  clientType == 1
-                    ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
-                    : 'file:///storage/emulated/0/' +
-                        config.projectName +
-                        '/SAMP/settings.ini',
-                  'utf8',
-                );
-                let settingsParse = iniFunctions.parseINIString(settings);
-                onChangeText(settingsParse.client.name);
-              })
-              .catch((error) => {});
-          } else {
-            console.log('Read storage denied.');
-          }
-        } catch (err) {
-          console.warn(err);
-        }
-      } else {
-        console.log('Write storage denied.');
-      }
-    } catch (err) {
-      console.warn(err);
-    }
+    await requestStorage();
+    RNFS.exists(
+      clientType == 1
+        ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
+        : 'file:///storage/emulated/0/' +
+            config.projectName +
+            '/SAMP/settings.ini',
+    )
+      .then(async (exists) => {
+        let settings = await RNFS.readFile(
+          clientType == 1
+            ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
+            : 'file:///storage/emulated/0/' +
+                config.projectName +
+                '/SAMP/settings.ini',
+          'utf8',
+        );
+        let settingsParse = iniFunctions.parseINIString(settings);
+        onChangeText(settingsParse.client.name);
+      })
+      .catch((error) => {});
   };
 
   const setName = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        try {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-            RNFS.exists(
-              clientType == 1
-                ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
-                : 'file:///storage/emulated/0/' +
-                    config.projectName +
-                    '/SAMP/settings.ini',
-            )
-              .then(async (exists) => {
-                let settings = await RNFS.readFile(
-                  clientType == 1
-                    ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
-                    : 'file:///storage/emulated/0/' +
-                        config.projectName +
-                        '/SAMP/settings.ini',
-                  'utf8',
-                );
+    await requestStorage();
+    RNFS.exists(
+      clientType == 1
+        ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
+        : 'file:///storage/emulated/0/' +
+            config.projectName +
+            '/SAMP/settings.ini',
+    )
+      .then(async (exists) => {
+        let settings = await RNFS.readFile(
+          clientType == 1
+            ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
+            : 'file:///storage/emulated/0/' +
+                config.projectName +
+                '/SAMP/settings.ini',
+          'utf8',
+        );
 
-                let settingsParse = iniFunctions.parseINIString(settings);
-                settingsParse.client.name = nick;
+        let settingsParse = iniFunctions.parseINIString(settings);
+        settingsParse.client.name = nick;
 
-                RNFS.writeFile(
-                  clientType == 1
-                    ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
-                    : 'file:///storage/emulated/0/' +
-                        config.projectName +
-                        '/SAMP/settings.ini',
-                  iniFunctions.stringifyIni(settingsParse),
-                  'utf8',
-                )
-                  .then((result) => {
-                    console.log(`Ваш ник: ${settingsParse.client.name}`);
-                  })
-                  .catch((error) => {});
-              })
-              .catch((error) => {
-                console.log(error);
-              });
-          } else {
-            console.log('Read storage denied.');
-          }
-        } catch (err) {
-          console.warn(err);
-        }
-      } else {
-        console.log('Write storage denied.');
-      }
-    } catch (err) {
-      console.warn(err);
-    }
+        RNFS.writeFile(
+          clientType == 1
+            ? 'file:///storage/emulated/0/Android/data/com.rockstargames.gtasa/files/SAMP/settings.ini'
+            : 'file:///storage/emulated/0/' +
+                config.projectName +
+                '/SAMP/settings.ini',
+          iniFunctions.stringifyIni(settingsParse),
+          'utf8',
+        )
+          .then((result) => {
+            console.log(`Ваш ник: ${settingsParse.client.name}`);
+          })
+          .catch((error) => {});
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
   useEffect(() => {
