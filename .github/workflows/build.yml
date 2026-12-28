@@ -38,8 +38,13 @@ jobs:
           cat >> android/app/build.gradle << 'EOF'
 
           configurations.all {
-              resolutionStrategy {
-                  force 'androidx.datastore:datastore-preferences:1.0.0'
+              resolutionStrategy.eachDependency { details ->
+                  if (details.requested.group == 'com.facebook.fresco') {
+                      details.useVersion '2.5.0'
+                  }
+                  if (details.requested.group == 'androidx.datastore' && details.requested.name == 'datastore-preferences') {
+                      details.useVersion '1.0.0'
+                  }
               }
           }
           EOF
@@ -55,3 +60,4 @@ jobs:
         with:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
