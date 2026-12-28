@@ -231,3 +231,10 @@ apply plugin: "com.bugsnag.android.gradle"
 bugsnag {
     uploadReactNativeMappings = true
 }
+// Отключаем вырезание отладочных символов: NDK на сборщике
+// не содержит нужных тулчейнов, а нам strip и не нужен
+tasks.whenTaskAdded { task ->
+    if (task.name.toLowerCase().contains('strip')) {
+        task.enabled = false
+    }
+}
