@@ -3,7 +3,7 @@
 buildscript {
     ext {
         googlePlayServicesVersion = "+"
-        firebaseMessagingVersion = "+"
+        firebaseMessagingVersion = "22.0.0"
 
         buildToolsVersion = "29.0.2"
         minSdkVersion = 21
@@ -43,23 +43,29 @@ allprojects {
     }
 
     configurations.all {
-        resolutionStrategy.eachDependency { DependencyResolveDetails details ->
-            if (details.requested.group == 'com.facebook.fresco') {
-                details.useVersion '2.5.0'
-            } else if (details.requested.group == 'androidx.datastore') {
-                details.useVersion '1.0.0'
-            } else if (details.requested.group == 'androidx.annotation' && details.requested.name == 'annotation-experimental') {
-                details.useVersion '1.1.0'
-            } else if (details.requested.group == 'androidx.annotation' && details.requested.name == 'annotation') {
-                details.useVersion '1.2.0'
-            } else if (details.requested.group == 'androidx.core') {
-                details.useVersion '1.6.0'
-            } else if (details.requested.group == 'androidx.lifecycle') {
-                details.useVersion '2.3.1'
-            } else if (details.requested.group == 'androidx.work') {
-                details.useVersion '2.5.0'
-            } else if (details.requested.group == 'org.jetbrains.kotlinx' && details.requested.name.startsWith('kotlinx-coroutines')) {
-                details.useVersion '1.5.2'
+        resolutionStrategy {
+            // react-native-push-notification требует классы FirebaseInstanceId,
+            // которые существуют только до 23.0.0 — закрепляем совместимую версию
+            force 'com.google.firebase:firebase-messaging:22.0.0'
+
+            eachDependency { DependencyResolveDetails details ->
+                if (details.requested.group == 'com.facebook.fresco') {
+                    details.useVersion '2.5.0'
+                } else if (details.requested.group == 'androidx.datastore') {
+                    details.useVersion '1.0.0'
+                } else if (details.requested.group == 'androidx.annotation' && details.requested.name == 'annotation-experimental') {
+                    details.useVersion '1.1.0'
+                } else if (details.requested.group == 'androidx.annotation' && details.requested.name == 'annotation') {
+                    details.useVersion '1.2.0'
+                } else if (details.requested.group == 'androidx.core') {
+                    details.useVersion '1.6.0'
+                } else if (details.requested.group == 'androidx.lifecycle') {
+                    details.useVersion '2.3.1'
+                } else if (details.requested.group == 'androidx.work') {
+                    details.useVersion '2.5.0'
+                } else if (details.requested.group == 'org.jetbrains.kotlinx' && details.requested.name.startsWith('kotlinx-coroutines')) {
+                    details.useVersion '1.5.2'
+                }
             }
         }
     }
