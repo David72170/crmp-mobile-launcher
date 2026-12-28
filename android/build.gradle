@@ -55,7 +55,9 @@ allprojects {
             force 'com.google.firebase:firebase-iid:21.1.0'
 
             eachDependency { DependencyResolveDetails details ->
-                if (details.requested.group == 'com.facebook.fresco') {
+                if (details.requested.group == 'com.facebook.react' && details.requested.name == 'react-native') {
+                    details.useVersion '0.63.2'
+                } else if (details.requested.group == 'com.facebook.fresco') {
                     details.useVersion '2.5.0'
                 } else if (details.requested.group == 'androidx.datastore') {
                     details.useVersion '1.0.0'
