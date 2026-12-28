@@ -29,9 +29,20 @@ jobs:
             npm install --legacy-peer-deps
           fi
 
-      - name: Fix react-native-toast-native
+      - name: Patch Gradle config
         run: |
           sed -i "/com.android.tools.build:gradle:2.2.2/d" node_modules/react-native-toast-native/android/build.gradle
+          sed -i "s|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-6.9.1-all.zip|" android/gradle/wrapper/gradle-wrapper.properties
+          sed -i "s|com.android.tools.build:gradle:3.5.3|com.android.tools.build:gradle:4.2.2|" android/build.gradle
+          grep -q "mavenCentral()" android/build.gradle || sed -i "s/        google()/        google()\n        mavenCentral()/" android/build.gradle
+          cat >> android/app/build.gradle << 'EOF'
+
+          configurations.all {
+              resolutionStrategy {
+                  force 'androidx.datastore:datastore-preferences:1.0.0'
+              }
+          }
+          EOF
 
       - name: Build debug APK
         run: |
