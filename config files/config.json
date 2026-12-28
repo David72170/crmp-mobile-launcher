@@ -1,5 +1,15 @@
 {
-  "version": "2.1",
-  "gVersion": "1",
-  "launcher": "1"
+    "version": "2.1",
+    "gVersion": "1",
+    "projectName": "GLOP RP",
+    "packageName": "com.rockstargames.unity",
+    "webSite": "https://vk.com/gloprp",
+    "vk": "https://vk.com/gloprp",
+    "info": "https://vk.com/gloprp",
+    "filesFull": "",
+    "texdbA": "",
+    "texdbM": "",
+    "texdbP": "",
+    "baseClient": "https://github.com/David72170/crmp-mobile-launcher/releases/download/v1.0/Samp.7z.zip",
+    "launcher": "1"
 }
