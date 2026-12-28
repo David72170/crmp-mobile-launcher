@@ -56,7 +56,7 @@ allprojects {
 
             eachDependency { DependencyResolveDetails details ->
                 if (details.requested.group == 'com.facebook.react' && details.requested.name == 'react-native') {
-                    details.useVersion '0.63.2'
+                    details.useVersion '0.63.4'
                 } else if (details.requested.group == 'com.facebook.fresco') {
                     details.useVersion '2.5.0'
                 } else if (details.requested.group == 'androidx.datastore') {
