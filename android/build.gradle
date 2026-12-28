@@ -41,12 +41,12 @@ allprojects {
         jcenter()
         maven { url 'https://www.jitpack.io' }
     }
-}
 
-configurations.all {
-    resolutionStrategy.eachDependency { DependencyResolveDetails details ->
-        if (details.requested.group == 'com.facebook.fresco') {
-            details.useVersion '2.5.0'
+    configurations.all {
+        resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+            if (details.requested.group == 'com.facebook.fresco') {
+                details.useVersion '2.5.0'
+            }
         }
     }
 }
