@@ -50,6 +50,9 @@ allprojects {
             if (details.requested.group == 'androidx.datastore') {
                 details.useVersion '1.0.0'
             }
+            if (details.requested.group == 'androidx.annotation' && details.requested.name == 'annotation-experimental') {
+                details.useVersion '1.1.1'
+            }
         }
     }
 }
