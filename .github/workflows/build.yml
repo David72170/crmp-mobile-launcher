@@ -35,6 +35,9 @@ jobs:
           sed -i "s|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-6.9.1-all.zip|" android/gradle/wrapper/gradle-wrapper.properties
           sed -i "s|com.android.tools.build:gradle:3.5.3|com.android.tools.build:gradle:4.2.2|" android/build.gradle
           grep -q "mavenCentral()" android/build.gradle || sed -i "s/        google()/        google()\n        mavenCentral()/" android/build.gradle
+          sed -i "s/compileSdkVersion = 29/compileSdkVersion = 30/; s/targetSdkVersion = 29/targetSdkVersion = 30/" android/build.gradle
+          sed -i "s/buildToolsVersion = \"29.0.2\"/buildToolsVersion = \"30.0.3\"/" android/build.gradle
+          sed -i "s/googlePlayServicesVersion = \"+\"/googlePlayServicesVersion = \"17.0.0\"/; s/firebaseMessagingVersion = \"+\"/firebaseMessagingVersion = \"21.1.0\"/" android/build.gradle
           cat >> android/app/build.gradle << 'EOF'
 
           configurations.all {
