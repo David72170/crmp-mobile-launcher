@@ -47,6 +47,9 @@ allprojects {
             if (details.requested.group == 'com.facebook.fresco') {
                 details.useVersion '2.5.0'
             }
+            if (details.requested.group == 'androidx.datastore') {
+                details.useVersion '1.0.0'
+            }
         }
     }
 }
