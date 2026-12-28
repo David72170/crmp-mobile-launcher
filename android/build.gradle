@@ -43,6 +43,14 @@ allprojects {
     }
 }
 
+configurations.all {
+    resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+        if (details.requested.group == 'com.facebook.fresco') {
+            details.useVersion '2.5.0'
+        }
+    }
+}
+
 subprojects {
     buildscript {
         repositories {
@@ -54,4 +62,3 @@ subprojects {
         }
     }
 }
-
