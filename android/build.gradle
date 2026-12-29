@@ -71,7 +71,7 @@ allprojects {
                     details.useVersion '2.3.1'
                 } else if (details.requested.group == 'androidx.work') {
                     details.useVersion '2.5.0'
-                } else if (details.requested.group == 'org.jetbrains.kotlinx' && details.requested.name.startsWith('kotlinx-coroutines')) {
+                } else if (details.requested.group == 'org.jetbrains.kotlinx' && details.requested.name.startsWith('kotlinx')) {
                     details.useVersion '1.5.2'
                 }
             }
@@ -92,3 +92,18 @@ subprojects {
         }
     }
 }
+
+// Некоторые библиотеки из node_modules задают старый
+// compileSdkVersion (26-27), и линковка их ресурсов падает.
+// Принудительно приводим все модули к SDK приложения
+subprojects {
+    afterEvaluate {
+        if (project.hasProperty("android")) {
+            android {
+                compileSdkVersion 29
+                buildToolsVersion "29.0.2"
+            }
+        }
+    }
+}
+
