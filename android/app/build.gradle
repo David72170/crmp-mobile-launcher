@@ -142,11 +142,20 @@ task copyDownloadableDepsToLibs(type: Copy) {
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
 
-// Отключаем вырезание отладочных символов: NDK на сборщике
-// не содержит нужных тулчейнов, а нам strip и не нужен
+// Bugsnag: плагин оставляем (он подбирает совместимую версию
+// нативной библиотеки), но его задачи выгрузки отключаем —
+// ключ в проекте чужой, и загрузка роняла сборку
+apply plugin: "com.bugsnag.android.gradle"
+
+bugsnag {
+    uploadReactNativeMappings = true
+}
+
+// Отключаем вырезание отладочных символов и выгрузку в Bugsnag:
+// NDK-тулчейнов на сборщике нет, а ключ Bugsnag невалиден
 tasks.whenTaskAdded { task ->
-    if (task.name.toLowerCase().contains('strip')) {
+    def name = task.name.toLowerCase()
+    if (name.contains('strip') || name.contains('bugsnag')) {
         task.enabled = false
     }
 }
-
