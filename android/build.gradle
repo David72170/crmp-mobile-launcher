@@ -1,1 +1,94 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
 
+buildscript {
+    ext {
+        googlePlayServicesVersion = "+"
+        firebaseMessagingVersion = "21.1.0"
+
+        buildToolsVersion = "29.0.2"
+        minSdkVersion = 21
+        compileSdkVersion = 29
+        targetSdkVersion = 29
+    }
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        maven { url 'https://maven.aliyun.com/repository/jcenter' }
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:3.5.3")
+        classpath 'com.bugsnag:bugsnag-android-gradle-plugin:5.+'
+        classpath 'com.google.gms:google-services:4.3.5+'
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+allprojects {
+    repositories {
+        mavenLocal()
+        maven {
+            // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
+            url("$rootDir/../node_modules/react-native/android")
+        }
+        maven {
+            // Android JSC is installed from npm
+            url("$rootDir/../node_modules/jsc-android/dist")
+        }
+
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        maven { url 'https://maven.aliyun.com/repository/jcenter' }
+        google()
+        mavenCentral()
+        maven { url 'https://www.jitpack.io' }
+    }
+
+    configurations.all {
+        resolutionStrategy {
+            // react-native-push-notification использует FirebaseInstanceId,
+            // который удалён из firebase-messaging 22.0.0+. Последняя версия
+            // с этими классами — firebase-messaging/firebase-iid 21.1.0
+            force 'com.google.firebase:firebase-messaging:21.1.0'
+            force 'com.google.firebase:firebase-iid:21.1.0'
+
+            eachDependency { DependencyResolveDetails details ->
+                if (details.requested.group == 'com.facebook.react' && details.requested.name == 'react-native') {
+                    details.useVersion '0.63.4'
+                } else if (details.requested.group == 'com.facebook.fresco') {
+                    details.useVersion '2.5.0'
+                } else if (details.requested.group == 'androidx.datastore') {
+                    details.useVersion '1.0.0'
+                } else if (details.requested.group == 'androidx.annotation' && details.requested.name == 'annotation-experimental') {
+                    details.useVersion '1.1.0'
+                } else if (details.requested.group == 'androidx.annotation' && details.requested.name == 'annotation') {
+                    details.useVersion '1.2.0'
+                } else if (details.requested.group == 'androidx.core') {
+                    details.useVersion '1.6.0'
+                } else if (details.requested.group == 'androidx.lifecycle') {
+                    details.useVersion '2.3.1'
+                } else if (details.requested.group == 'androidx.work') {
+                    details.useVersion '2.5.0'
+                } else if (details.requested.group == 'org.jetbrains.kotlinx' && details.requested.name.startsWith('kotlinx-coroutines')) {
+                    details.useVersion '1.5.2'
+                }
+            }
+        }
+    }
+}
+
+subprojects {
+    buildscript {
+        repositories {
+            maven { url 'https://maven.aliyun.com/repository/google' }
+            maven { url 'https://maven.aliyun.com/repository/central' }
+            google()
+            mavenCentral()
+        }
+        dependencies {
+            classpath 'com.android.tools.build:gradle:3.5.3'
+        }
+    }
+}
